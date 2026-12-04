@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { FAQS, PROFILE } from '../data/portfolio';
 import { SpotlightCard } from './SpotlightCard';
+import { ShimmerButton } from './ui/ShimmerButton';
 
 type SubmitStatus = 'idle' | 'sending' | 'sent' | 'error';
 
@@ -313,11 +314,7 @@ export function ContactSection() {
                 </div>
               )}
 
-              <button
-                type="submit"
-                disabled={status === 'sending'}
-                className="inline-flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 text-sm font-semibold text-[var(--cta-ink)] transition-colors hover:bg-[var(--cta-hover)] disabled:cursor-not-allowed disabled:opacity-65"
-              >
+              <ShimmerButton type="submit" disabled={status === 'sending'} fullWidth>
                 {status === 'sending' ? (
                   <>
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -329,7 +326,7 @@ export function ContactSection() {
                     <span>Send message</span>
                   </>
                 )}
-              </button>
+              </ShimmerButton>
             </form>
           </SpotlightCard>
         </div>

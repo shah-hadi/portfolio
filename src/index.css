@@ -123,7 +123,64 @@ h4 {
   mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 40%, transparent 100%);
 }
 
-/* 21st.dev GPU-composited border beam (transform rotation only) */
+/* 21st.dev animations: Border Beam, Shimmer CTA Sweep, Shiny Status Ping & Text */
+@keyframes status-ping {
+  75%,
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+.status-ping-ring {
+  animation: status-ping 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes shiny-text {
+  0% {
+    background-position: 160% 0;
+  }
+  100% {
+    background-position: -160% 0;
+  }
+}
+
+.shiny-status-text {
+  background-image: linear-gradient(
+    110deg,
+    var(--ink-secondary) 35%,
+    var(--ink-primary) 50%,
+    var(--ink-secondary) 65%
+  );
+  background-size: 240% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shiny-text 5.5s linear infinite;
+}
+
+@keyframes shimmer-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  40%,
+  100% {
+    transform: translateX(230%) skewX(-20deg);
+  }
+}
+
+.shimmer-btn-gleam {
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.55),
+    rgba(45, 212, 191, 0.3),
+    transparent
+  );
+  animation: shimmer-sweep 4.2s ease-in-out infinite;
+}
+
 @keyframes beam-spin {
   from {
     transform: rotate(0deg);
@@ -163,12 +220,19 @@ h4 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .border-beam-ring::before {
-    animation: none;
-    opacity: 0.4;
-  }
+  .border-beam-ring::before,
+  .status-ping-ring,
+  .shiny-status-text,
+  .shimmer-btn-gleam,
   .wave-hand {
     animation: none;
+  }
+  .border-beam-ring::before {
+    opacity: 0.4;
+  }
+  .shiny-status-text {
+    background: none;
+    color: var(--ink-secondary);
   }
 }
 

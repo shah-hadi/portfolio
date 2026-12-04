@@ -3,8 +3,10 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowRight, ArrowUpRight, CheckCircle2, Github, Layers, MailCheck, Shield, Terminal, X } from 'lucide-react';
 import { PROJECTS, type ProjectCategory, type ProjectItem, assetPath } from '../data/portfolio';
 import { SpotlightCard } from './SpotlightCard';
+import { AnimatedTabs } from './ui/AnimatedTabs';
 
 const CATEGORIES: ProjectCategory[] = ['All', 'Full-Stack', 'Bots', 'Security'];
+const CATEGORY_TABS = CATEGORIES.map((category) => ({ value: category, label: category }));
 
 function ApplyFlowPreview() {
   const [stage, setStage] = useState<'Applied' | 'Interview' | 'Offer'>('Interview');
@@ -242,42 +244,13 @@ export function ProjectsSection() {
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="Filter projects by category"
-          className="inline-flex flex-wrap gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1"
-        >
-          {CATEGORIES.map((category) => {
-            const isSelected = selectedCategory === category;
-            return (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setSelectedCategory(category)}
-                className={`relative min-h-[34px] cursor-pointer rounded-full px-3.5 text-xs font-medium transition-colors ${
-                  isSelected
-                    ? 'text-[var(--ink-primary)]'
-                    : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                }`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId="projectFilterPill"
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 460, damping: 34 }
-                    }
-                    className="absolute inset-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
-                  />
-                )}
-                <span className="relative z-10">{category}</span>
-              </button>
-            );
-          })}
-        </div>
+        <AnimatedTabs
+          options={CATEGORY_TABS}
+          value={selectedCategory}
+          onChange={setSelectedCategory}
+          layoutId="projectFilterPill"
+          ariaLabel="Filter projects by category"
+        />
       </div>
 
       <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-12">

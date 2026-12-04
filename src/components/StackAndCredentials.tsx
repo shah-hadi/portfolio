@@ -3,10 +3,13 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowUpRight, Award, Bot, ChevronLeft, ChevronRight, Code2, Eye, FileText, ShieldCheck, X } from 'lucide-react';
 import { CERTIFICATES, type CertificateItem, PILLARS, assetPath } from '../data/portfolio';
 import { SpotlightCard } from './SpotlightCard';
+import { AnimatedTabs } from './ui/AnimatedTabs';
+import { ShimmerButton } from './ui/ShimmerButton';
 
 type IssuerFilter = 'All' | CertificateItem['issuer'];
 
 const ISSUERS: IssuerFilter[] = ['All', 'Google Cloud', 'freeCodeCamp', 'Sololearn'];
+const ISSUER_TABS = ISSUERS.map((issuer) => ({ value: issuer, label: issuer }));
 
 const PILLAR_ICONS = {
   bots: Bot,
@@ -161,15 +164,10 @@ export function StackAndCredentials({
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <motion.button
-                type="button"
-                whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
-                onClick={() => setModalCert(featuredCert)}
-                className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-4 text-xs font-semibold text-[var(--cta-ink)] transition-colors hover:bg-[var(--cta-hover)]"
-              >
+              <ShimmerButton size="sm" onClick={() => setModalCert(featuredCert)}>
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Preview certificate</span>
-              </motion.button>
+              </ShimmerButton>
               <a
                 href={assetPath(featuredCert.pdf)}
                 target="_blank"
@@ -215,42 +213,15 @@ export function StackAndCredentials({
 
         <SpotlightCard className="p-4 sm:p-5 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3.5">
-            <div
-              role="tablist"
-              aria-label="Filter certificates by issuer"
-              className="inline-flex flex-wrap gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-1"
-            >
-              {ISSUERS.map((issuer) => {
-                const selected = issuerFilter === issuer;
-                return (
-                  <button
-                    key={issuer}
-                    type="button"
-                    role="tab"
-                    aria-selected={selected}
-                    onClick={() => setIssuerFilter(issuer)}
-                    className={`relative min-h-[30px] cursor-pointer rounded-full px-3 text-xs font-medium transition-colors ${
-                      selected
-                        ? 'text-[var(--ink-primary)]'
-                        : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                    }`}
-                  >
-                    {selected && (
-                      <motion.span
-                        layoutId="certIssuerPill"
-                        transition={
-                          prefersReducedMotion
-                            ? { duration: 0 }
-                            : { type: 'spring', stiffness: 460, damping: 34 }
-                        }
-                        className="absolute inset-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-well)]"
-                      />
-                    )}
-                    <span className="relative z-10">{issuer}</span>
-                  </button>
-                );
-              })}
-            </div>
+            <AnimatedTabs
+              options={ISSUER_TABS}
+              value={issuerFilter}
+              onChange={setIssuerFilter}
+              layoutId="certIssuerPill"
+              ariaLabel="Filter certificates by issuer"
+              size="sm"
+              surface="elevated"
+            />
           </div>
 
           <ul className="mt-2 divide-y divide-[var(--border-hairline)]">

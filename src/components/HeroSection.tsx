@@ -1,16 +1,24 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowDown, ArrowUpRight, Check, Command, Copy, Github, Mail, MapPin, Terminal } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Check, Copy, Github, Mail, MapPin, Terminal } from 'lucide-react';
 import { PROFILE, PROJECTS } from '../data/portfolio';
 import { ScrambleText } from './ScrambleText';
 import { SpotlightCard } from './SpotlightCard';
+import { AnimatedStatusBadge } from './ui/AnimatedStatusBadge';
+import { AnimatedTabs } from './ui/AnimatedTabs';
+import { HeroSpotlightGrid } from './ui/HeroSpotlightGrid';
+import { ShimmerButton } from './ui/ShimmerButton';
 
 interface HeroSectionProps {
   onNavigate: (id: string) => void;
-  onOpenCommand: () => void;
 }
 
-export function HeroSection({ onNavigate, onOpenCommand }: HeroSectionProps) {
+const HERO_CARD_TABS = [
+  { value: 'identity', label: 'Profile' },
+  { value: 'focus', label: 'Active Systems' },
+] as const;
+
+export function HeroSection({ onNavigate }: HeroSectionProps) {
   const prefersReducedMotion = useReducedMotion();
   const [copied, setCopied] = useState(false);
   const [cardTab, setCardTab] = useState<'identity' | 'focus'>('identity');
@@ -44,18 +52,12 @@ export function HeroSection({ onNavigate, onOpenCommand }: HeroSectionProps) {
       aria-labelledby="hero-heading"
       className="relative mx-auto max-w-[1140px] scroll-mt-20 px-4 pb-12 pt-10 sm:px-6 sm:pt-12 lg:px-8 lg:pb-16 lg:pt-14"
     >
-      <div
-        aria-hidden="true"
-        className="bg-dot-matrix pointer-events-none absolute inset-x-0 -top-6 h-[440px]"
-      />
+      <HeroSpotlightGrid />
 
       <div className="relative grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <motion.div {...reveal(0)}>
-            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--ink-secondary)]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[var(--status-live)]" aria-hidden="true" />
-              <span>{PROFILE.availability}</span>
-            </div>
+            <AnimatedStatusBadge label={PROFILE.availability} />
           </motion.div>
 
           <motion.h1
@@ -88,18 +90,16 @@ export function HeroSection({ onNavigate, onOpenCommand }: HeroSectionProps) {
           </motion.p>
 
           <motion.div {...reveal(0.15)} className="mt-7 flex flex-wrap items-center gap-2.5">
-            <motion.a
-              whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
+            <ShimmerButton
               href="#projects"
               onClick={(e) => {
                 e.preventDefault();
                 onNavigate('projects');
               }}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[var(--cta-bg)] px-5 text-sm font-semibold text-[var(--cta-ink)] transition-colors hover:bg-[var(--cta-hover)]"
             >
               <span>View work</span>
               <ArrowDown className="h-4 w-4" aria-hidden="true" />
-            </motion.a>
+            </ShimmerButton>
 
             <motion.a
               whileTap={prefersReducedMotion ? undefined : { scale: 0.97 }}
@@ -123,57 +123,21 @@ export function HeroSection({ onNavigate, onOpenCommand }: HeroSectionProps) {
               <span>GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5 text-[var(--ink-muted)]" aria-hidden="true" />
             </a>
-
-            <button
-              type="button"
-              onClick={onOpenCommand}
-              className="hidden min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-transparent px-3 text-xs text-[var(--ink-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)] sm:inline-flex"
-            >
-              <Command className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-              <span>Quick jump</span>
-            </button>
           </motion.div>
         </div>
 
         <motion.div {...reveal(0.12)} className="lg:col-span-5">
           <SpotlightCard beam className="p-5 sm:p-6">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-3.5">
-              <div
-                role="tablist"
-                aria-label="Profile card view"
-                className="inline-flex rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-0.5"
-              >
-                {(['identity', 'focus'] as const).map((tab) => {
-                  const active = cardTab === tab;
-                  return (
-                    <button
-                      key={tab}
-                      type="button"
-                      role="tab"
-                      aria-selected={active}
-                      onClick={() => setCardTab(tab)}
-                      className={`relative cursor-pointer rounded-full px-3 py-1 text-xs font-medium capitalize transition-colors ${
-                        active
-                          ? 'text-[var(--ink-primary)]'
-                          : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-                      }`}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="heroCardTab"
-                          transition={
-                            prefersReducedMotion
-                              ? { duration: 0 }
-                              : { type: 'spring', stiffness: 460, damping: 34 }
-                          }
-                          className="absolute inset-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-well)]"
-                        />
-                      )}
-                      <span className="relative z-10">{tab === 'identity' ? 'Profile' : 'Active Systems'}</span>
-                    </button>
-                  );
-                })}
-              </div>
+              <AnimatedTabs
+                options={HERO_CARD_TABS}
+                value={cardTab}
+                onChange={setCardTab}
+                layoutId="heroCardTab"
+                ariaLabel="Profile card view"
+                size="sm"
+                surface="elevated"
+              />
               <span className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[var(--accent)]">
                 <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>@{PROFILE.githubHandle}</span>

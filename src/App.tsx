@@ -89,10 +89,7 @@ export function App() {
         />
 
         <main>
-          <HeroSection
-            onNavigate={navigateToSection}
-            onOpenCommand={() => setCommandOpen(true)}
-          />
+          <HeroSection onNavigate={navigateToSection} />
           <ProjectsSection />
           <StackAndCredentials
             externalCert={externalCert}
