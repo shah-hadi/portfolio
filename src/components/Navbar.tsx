@@ -19,17 +19,9 @@ interface NavbarProps {
   activeSection: string;
   onNavigate: (id: string) => void;
   onOpenCommand: () => void;
-  cursorEnabled: boolean;
-  onToggleCursor: () => void;
 }
 
-export function Navbar({
-  activeSection,
-  onNavigate,
-  onOpenCommand,
-  cursorEnabled,
-  onToggleCursor,
-}: NavbarProps) {
+export function Navbar({ activeSection, onNavigate, onOpenCommand }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -54,38 +46,36 @@ export function Navbar({
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[#0D0E12]/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[#09090B]/92 backdrop-blur-md">
       {!prefersReducedMotion && (
         <motion.div
           aria-hidden="true"
           style={{ scaleX }}
-          className="absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-gradient-to-r from-[var(--highlight-gold)]/50 via-[var(--accent)] to-[var(--accent-bright)]"
+          className="absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-gradient-to-r from-[var(--accent)]/40 via-[var(--accent)] to-[var(--accent-bright)]"
         />
       )}
 
-      <div className="mx-auto flex h-16 max-w-[1140px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-15 max-w-[1140px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <a
           href="#overview"
           onClick={(e) => {
             e.preventDefault();
             handleSelect('overview');
           }}
-          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 text-[var(--ink-primary)] transition-transform duration-200 hover:-translate-x-0.5"
+          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-bright)]"
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--highlight-gold)]/35 bg-[var(--bg-elevated)] font-pixel-square text-xs text-[var(--highlight-gold)] transition-colors group-hover:border-[var(--highlight-gold)]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--accent)]/40 bg-[var(--bg-elevated)] font-mono-code text-xs font-medium text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]"
           >
             SH
           </span>
-          <span className="font-pixel-line text-lg tracking-wide text-[var(--ink-primary)]">
-            SHAH HADI
-          </span>
+          <span className="text-sm font-semibold tracking-tight">{PROFILE.name}</span>
         </a>
 
         <nav
           aria-label="Primary navigation"
-          className="hidden items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)]/85 p-1 lg:flex"
+          className="hidden items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 md:flex"
         >
           {NAV_SECTIONS.map((item) => {
             const isActive = activeSection === item.id;
@@ -98,7 +88,7 @@ export function Navbar({
                   handleSelect(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative inline-flex min-h-[34px] items-center rounded-full px-3.5 py-1 text-xs font-medium transition-colors duration-150 ${
+                className={`relative inline-flex min-h-[34px] items-center rounded-full px-3.5 py-1 text-sm font-medium transition-colors duration-150 ${
                   isActive
                     ? 'text-[var(--ink-primary)]'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -122,43 +112,19 @@ export function Navbar({
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
-          {/* Expandable search pill modeled after blog.neilblaze.live */}
           <button
             type="button"
             onClick={onOpenCommand}
             aria-label="Search or jump to section"
-            className="group inline-flex h-9 w-[164px] cursor-pointer items-center justify-between rounded-full border border-[var(--border-hairline)] bg-white/[0.06] px-3 text-xs text-[var(--ink-muted)] transition-[width,background-color,border-color] duration-300 ease-out hover:w-[210px] hover:border-[var(--border-strong)] hover:bg-white/[0.1] hover:text-[var(--ink-primary)]"
+            className="group inline-flex h-9 w-auto cursor-pointer items-center justify-between gap-2 rounded-full border border-[var(--border-hairline)] bg-white/[0.06] px-3 text-xs text-[var(--ink-muted)] transition-[width,background-color,border-color] duration-300 ease-out hover:border-[var(--border-strong)] hover:bg-white/[0.1] hover:text-[var(--ink-primary)] lg:w-[164px] lg:hover:w-[210px]"
           >
             <span className="inline-flex items-center gap-2">
               <Search className="h-3.5 w-3.5 opacity-60 transition-opacity group-hover:opacity-100" aria-hidden="true" />
-              <span>Search ...</span>
+              <span className="hidden lg:inline">Search ...</span>
             </span>
             <kbd className="rounded bg-white/15 px-1.5 py-0.5 font-mono-code text-[10px] text-[var(--ink-secondary)]">
               ⌘K
             </kbd>
-          </button>
-
-          {/* Dart cursor motion toggle */}
-          <button
-            type="button"
-            onClick={onToggleCursor}
-            aria-pressed={cursorEnabled}
-            title={cursorEnabled ? 'Disable dart cursor' : 'Enable dart cursor'}
-            aria-label={cursorEnabled ? 'Disable dart cursor' : 'Enable dart cursor'}
-            className={`inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors ${
-              cursorEnabled
-                ? 'border-[var(--highlight-gold)]/40 bg-[var(--bg-elevated)] text-[var(--highlight-gold)]'
-                : 'border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
-            }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-              <path
-                d="M4 4L20 11.2L12.6 13.4L10.4 20.8L4 4Z"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                strokeLinejoin="round"
-              />
-            </svg>
           </button>
 
           <a
@@ -170,7 +136,15 @@ export function Navbar({
           >
             <Github className="h-4 w-4" aria-hidden="true" />
           </a>
-
+          <a
+            href={PROFILE.linkedinUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="LinkedIn profile"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+          >
+            <Linkedin className="h-4 w-4" aria-hidden="true" />
+          </a>
           <a
             href="#contact"
             onClick={(e) => {
@@ -187,7 +161,7 @@ export function Navbar({
           <button
             type="button"
             onClick={onOpenCommand}
-            aria-label="Open quick command menu"
+            aria-label="Search or jump to section"
             className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
           >
             <Search className="h-4 w-4" aria-hidden="true" />
@@ -217,7 +191,7 @@ export function Navbar({
             animate={{ opacity: 1, y: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="border-t border-[var(--border-strong)] bg-[#0E0F14] px-4 pb-4 pt-3 shadow-2xl md:hidden"
+            className="border-t border-[var(--border-strong)] bg-[#0E0E12] px-4 pb-4 pt-3 shadow-2xl md:hidden"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
               {NAV_SECTIONS.map((item) => {

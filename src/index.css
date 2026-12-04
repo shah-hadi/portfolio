@@ -1,4 +1,4 @@
-/* Design tokens: Midnight Obsidian + Warm Gold Highlight + Luminous Teal + Geist Pixel */
+/* Design tokens: Midnight Obsidian + Titanium + Luminous Teal + Geist Pixel Display */
 @import "tailwindcss";
 
 @font-face {
@@ -9,39 +9,28 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Geist Pixel Square";
-  src: url("./assets/fonts/GeistPixel-Square.woff2") format("woff2");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-
 :root {
-  --bg-canvas: #0d0e12;
-  --bg-surface: #13151b;
-  --bg-elevated: #1a1d25;
-  --bg-well: #222631;
+  --bg-canvas: #09090b;
+  --bg-surface: #101014;
+  --bg-elevated: #17171d;
+  --bg-well: #1f1f27;
   --ink-primary: #fafafa;
-  --ink-secondary: #b2b6c2;
-  --ink-muted: #8b909e;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #8e8e98;
   --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.17);
+  --border-strong: rgba(255, 255, 255, 0.16);
   --accent: #2dd4bf;
   --accent-bright: #5eead4;
   --accent-ink: #042f2e;
-  --accent-soft: rgba(45, 212, 191, 0.12);
-  --highlight-gold: #e9daac;
-  --highlight-gold-bright: #f6eccb;
+  --accent-soft: rgba(45, 212, 191, 0.11);
   --cta-bg: #fafafa;
   --cta-hover: #e4e4e7;
   --cta-ink: #09090b;
-  --status-live: #3fcf8e;
+  --status-live: #34d399;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   --font-pixel-line: "Geist Pixel Line", "JetBrains Mono", monospace;
-  --font-pixel-square: "Geist Pixel Square", "JetBrains Mono", monospace;
 }
 
 html {
@@ -92,12 +81,6 @@ h4 {
   text-shadow: 1px 0 0 currentColor;
 }
 
-.font-pixel-square {
-  font-family: var(--font-pixel-square);
-  -webkit-font-smoothing: none;
-  font-weight: 400;
-}
-
 /* Realistic 7-step wrist wave animation with resting pause */
 @keyframes hand-wave {
   0% {
@@ -118,7 +101,9 @@ h4 {
   60% {
     transform: rotate(11deg);
   }
-  72%,
+  72% {
+    transform: rotate(0deg);
+  }
   100% {
     transform: rotate(0deg);
   }
@@ -126,64 +111,19 @@ h4 {
 
 .wave-hand {
   display: inline-block;
-  transform-origin: 70% 70%;
+  transform-origin: 72% 76%;
   animation: hand-wave 2.6s ease-in-out infinite;
 }
 
-/* Multi-layer parallax silhouette loops */
-@keyframes parallax-scroll {
-  from {
-    transform: translate3d(-50%, 0, 0);
-  }
-  to {
-    transform: translate3d(0, 0, 0);
-  }
+/* Architectural hairline dot matrix fading cleanly into canvas */
+.bg-dot-matrix {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 40%, transparent 100%);
 }
 
-.parallax-track-slow {
-  animation: parallax-scroll 115s linear infinite;
-  will-change: transform;
-}
-
-.parallax-track-mid {
-  animation: parallax-scroll 75s linear infinite;
-  will-change: transform;
-}
-
-.parallax-track-fast {
-  animation: parallax-scroll 45s linear infinite;
-  will-change: transform;
-}
-
-/* Diagonal specular card sheen sweep on hover */
-.card-sheen-sweep {
-  position: relative;
-  overflow: hidden;
-}
-
-.card-sheen-sweep::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(233, 218, 172, 0.065) 45%,
-    rgba(255, 255, 255, 0.08) 50%,
-    rgba(45, 212, 191, 0.05) 55%,
-    transparent
-  );
-  transform: translateX(-150%) skewX(-20deg);
-  transition: transform 0.65s cubic-bezier(0.165, 0.84, 0.44, 1);
-  z-index: 20;
-}
-
-.card-sheen-sweep:hover::after {
-  transform: translateX(210%) skewX(-20deg);
-}
-
-/* 21st.dev GPU-composited border beam */
+/* 21st.dev GPU-composited border beam (transform rotation only) */
 @keyframes beam-spin {
   from {
     transform: rotate(0deg);
@@ -214,8 +154,8 @@ h4 {
   background: conic-gradient(
     from 0deg,
     transparent 0deg 290deg,
-    rgba(233, 218, 172, 0.3) 322deg,
-    rgba(45, 212, 191, 0.85) 348deg,
+    rgba(45, 212, 191, 0.25) 320deg,
+    rgba(94, 234, 212, 0.85) 348deg,
     transparent 360deg
   );
   animation: beam-spin 8s linear infinite;
@@ -223,18 +163,12 @@ h4 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wave-hand,
-  .parallax-track-slow,
-  .parallax-track-mid,
-  .parallax-track-fast {
-    animation: none !important;
-  }
   .border-beam-ring::before {
     animation: none;
     opacity: 0.4;
   }
-  .card-sheen-sweep::after {
-    display: none;
+  .wave-hand {
+    animation: none;
   }
 }
 
@@ -250,5 +184,5 @@ h4 {
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(233, 218, 172, 0.45);
+  background: rgba(45, 212, 191, 0.4);
 }

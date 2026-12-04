@@ -3,10 +3,8 @@ import { MotionConfig } from 'motion/react';
 import { ArrowUp, Github, Linkedin } from 'lucide-react';
 import { CommandPalette } from './components/CommandPalette';
 import { ContactSection } from './components/ContactSection';
-import { DartCursor } from './components/DartCursor';
 import { HeroSection } from './components/HeroSection';
 import { NAV_SECTIONS, Navbar } from './components/Navbar';
-import { ParallaxBackdrop } from './components/ParallaxBackdrop';
 import { ProjectsSection } from './components/ProjectsSection';
 import { StackAndCredentials } from './components/StackAndCredentials';
 import { type CertificateItem, PROFILE } from './data/portfolio';
@@ -14,7 +12,6 @@ import { type CertificateItem, PROFILE } from './data/portfolio';
 export function App() {
   const [activeSection, setActiveSection] = useState<string>('overview');
   const [commandOpen, setCommandOpen] = useState(false);
-  const [cursorEnabled, setCursorEnabled] = useState(true);
   const [externalCert, setExternalCert] = useState<CertificateItem | null>(null);
 
   const navigateToSection = useCallback((id: string) => {
@@ -77,10 +74,7 @@ export function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] selection:bg-[var(--accent-soft)] selection:text-[var(--accent-bright)]">
-        <ParallaxBackdrop />
-        <DartCursor enabled={cursorEnabled} />
-
+      <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] selection:bg-[var(--accent-soft)] selection:text-[var(--accent-bright)]">
         <a
           href="#overview"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--cta-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--cta-ink)]"
@@ -92,12 +86,13 @@ export function App() {
           activeSection={activeSection}
           onNavigate={navigateToSection}
           onOpenCommand={() => setCommandOpen(true)}
-          cursorEnabled={cursorEnabled}
-          onToggleCursor={() => setCursorEnabled((prev) => !prev)}
         />
 
-        <main className="relative z-10">
-          <HeroSection onNavigate={navigateToSection} />
+        <main>
+          <HeroSection
+            onNavigate={navigateToSection}
+            onOpenCommand={() => setCommandOpen(true)}
+          />
           <ProjectsSection />
           <StackAndCredentials
             externalCert={externalCert}
@@ -113,7 +108,7 @@ export function App() {
           onOpenCertificate={handleOpenCertFromCommand}
         />
 
-        <footer className="relative z-10 border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/55 backdrop-blur-sm">
+        <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/40">
           <div className="mx-auto flex max-w-[1140px] flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:px-6 lg:px-8">
             <p>
               © 2026 {PROFILE.name} — {PROFILE.location}
