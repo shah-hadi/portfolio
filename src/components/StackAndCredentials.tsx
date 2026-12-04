@@ -135,7 +135,7 @@ export function StackAndCredentials({
               Verified credentials
             </h2>
             <p className="mt-1.5 text-sm text-[var(--ink-secondary)]">
-              9 certifications across Google Cloud, Python ML, SQL, and web engineering. Click any item to inspect or open its PDF.
+              Certifications across Google Cloud, Python ML, SQL, and web engineering. Click any item to inspect or open its PDF.
             </p>
           </div>
 
@@ -251,9 +251,6 @@ export function StackAndCredentials({
                 );
               })}
             </div>
-            <span className="font-mono-code text-xs text-[var(--ink-muted)]">
-              {filteredCertificates.length} items
-            </span>
           </div>
 
           <ul className="mt-2 divide-y divide-[var(--border-hairline)]">

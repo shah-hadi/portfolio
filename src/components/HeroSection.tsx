@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, ArrowUpRight, Check, Copy, Github, Terminal } from 'lucide-react';
-import { CERTIFICATES, PROFILE, PROJECTS, assetPath } from '../data/portfolio';
+import { PROFILE, assetPath } from '../data/portfolio';
 import { InteractivePortrait } from './InteractivePortrait';
 import { ScrambleText } from './ScrambleText';
 
@@ -94,8 +94,8 @@ export function HeroSection({ onNavigate }: HeroSectionProps) {
           </div>
           <p className="max-w-[390px] text-sm leading-relaxed text-[var(--ink-secondary)] lg:max-w-[340px] xl:max-w-[390px]">
             Automation engineer &amp; full-stack developer from{' '}
-            <span className="text-[var(--ink-primary)]">{PROFILE.location}</span> —{' '}
-            {PROJECTS.length} public repos · {CERTIFICATES.length} verified credentials.
+            <span className="text-[var(--ink-primary)]">{PROFILE.location}</span> — building
+            dependable workflows, bots, and web software.
           </p>
         </div>
 
