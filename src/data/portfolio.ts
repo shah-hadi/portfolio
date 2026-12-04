@@ -48,7 +48,6 @@ export const PROFILE = {
   githubUrl: 'https://github.com/shah-hadi',
   githubHandle: 'shah-hadi',
   linkedinUrl: 'https://www.linkedin.com/in/shah-hadi-94b354304',
-  avatar: 'shah-hadi.png',
   availability: 'Available for remote roles & collaborations',
   headline: 'Automation, bots, and full-stack software.',
   intro:

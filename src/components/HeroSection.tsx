@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ArrowDown, ArrowUpRight, Check, Command, Copy, Github, Mail, MapPin, Terminal } from 'lucide-react';
-import { PROFILE, PROJECTS, assetPath } from '../data/portfolio';
+import { PROFILE, PROJECTS } from '../data/portfolio';
 import { ScrambleText } from './ScrambleText';
 import { SpotlightCard } from './SpotlightCard';
 
@@ -191,14 +191,11 @@ export function HeroSection({ onNavigate, onOpenCommand }: HeroSectionProps) {
                   className="pt-4"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-well)]">
-                      <img
-                        src={assetPath(PROFILE.avatar)}
-                        alt={PROFILE.name}
-                        width={64}
-                        height={64}
-                        className="h-full w-full object-cover object-top"
-                      />
+                    <div
+                      aria-hidden="true"
+                      className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-[var(--accent)]/35 bg-[var(--accent-soft)] font-mono-code text-base font-medium text-[var(--accent-bright)] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)]"
+                    >
+                      SH
                     </div>
                     <div className="min-w-0">
                       <h2 className="text-lg font-semibold text-[var(--ink-primary)]">{PROFILE.name}</h2>
