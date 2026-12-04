@@ -1,0 +1,128 @@
+/* Design tokens calibrated with UI/UX Pro Max & Hallmark dark-surface elevation ladder */
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #0b0b0d;
+  --bg-surface: #121215;
+  --bg-elevated: #18181c;
+  --bg-well: #1e1e24;
+  --ink-primary: #f3f1ec;
+  --ink-secondary: #c6c1b8;
+  --ink-muted: #938e85;
+  --border-hairline: rgba(243, 241, 236, 0.09);
+  --border-strong: rgba(243, 241, 236, 0.17);
+  --accent: #dfb96e;
+  --accent-bright: #eccd89;
+  --accent-ink: #110f0a;
+  --accent-soft: rgba(223, 185, 110, 0.12);
+  --status-live: #34d399;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  color-scheme: dark;
+  background-color: var(--bg-canvas);
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.65;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.font-serif-display {
+  font-family: var(--font-serif);
+}
+
+.font-mono-code {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 21st.dev-inspired GPU-composited border beam (transform rotation only, no layout thrash) */
+@keyframes beam-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.border-beam-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  -webkit-mask:
+    linear-gradient(#fff 0 0) content-box,
+    linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  overflow: hidden;
+}
+
+.border-beam-ring::before {
+  content: "";
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 285deg,
+    rgba(223, 185, 110, 0.25) 315deg,
+    rgba(236, 205, 137, 0.85) 345deg,
+    transparent 360deg
+  );
+  animation: beam-spin 9s linear infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .border-beam-ring::before {
+    animation: none;
+    opacity: 0.45;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(243, 241, 236, 0.14);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(223, 185, 110, 0.4);
+}
