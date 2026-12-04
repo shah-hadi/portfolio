@@ -82,7 +82,7 @@ export function ContactSection() {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="mx-auto max-w-[1140px] border-t border-[var(--border-hairline)] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+      className="mx-auto max-w-[1140px] scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
     >
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-5 lg:col-span-6">

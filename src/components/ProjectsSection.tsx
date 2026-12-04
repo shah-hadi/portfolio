@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
-import { ArrowRight, ArrowUpRight, CheckCircle2, Github, Layers, MailCheck, Shield, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, CheckCircle2, Github, Layers, MailCheck, Shield, Terminal, X } from 'lucide-react';
 import { PROJECTS, type ProjectCategory, type ProjectItem, assetPath } from '../data/portfolio';
 import { SpotlightCard } from './SpotlightCard';
 
@@ -8,17 +8,19 @@ const CATEGORIES: ProjectCategory[] = ['All', 'Full-Stack', 'Bots', 'Security'];
 
 function ApplyFlowPreview() {
   const [stage, setStage] = useState<'Applied' | 'Interview' | 'Offer'>('Interview');
-  const rows: Record<'Applied' | 'Interview' | 'Offer', { role: string; meta: string }> = {
-    Applied: { role: 'Full-Stack Engineer', meta: 'Follow-up scheduled · RLS synced' },
-    Interview: { role: 'Automation Engineer', meta: 'Prep notes linked · Next step active' },
-    Offer: { role: 'Systems Developer', meta: 'Pipeline complete · CSV exported' },
+  const prefersReducedMotion = useReducedMotion();
+
+  const stages: Record<'Applied' | 'Interview' | 'Offer', { role: string; meta: string; progress: number }> = {
+    Applied: { role: 'Full-Stack Engineer', meta: 'Application logged · Follow-up reminder queued', progress: 0.38 },
+    Interview: { role: 'Automation Engineer', meta: 'Prep notes attached · Technical round active', progress: 0.72 },
+    Offer: { role: 'Systems Developer', meta: 'Pipeline complete · CSV report exported', progress: 1 },
   };
 
   return (
     <div className="flex h-full flex-col justify-between bg-[#0B0C10] p-4">
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono-code text-[11px] text-[var(--ink-muted)]">
-          POSTGRESQL RLS PIPELINE
+          POSTGRESQL RLS WORKSPACE
         </span>
         <span className="rounded-full border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--accent-bright)]">
           Supabase Auth
@@ -33,13 +35,24 @@ function ApplyFlowPreview() {
               key={item}
               type="button"
               onClick={() => setStage(item)}
-              className={`cursor-pointer rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+              className={`relative cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
                 active
-                  ? 'border-[var(--accent)]/50 bg-[var(--accent-soft)] text-[var(--accent-bright)]'
-                  : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+                  ? 'text-[var(--accent-bright)]'
+                  : 'border border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
               }`}
             >
-              {item}
+              {active && (
+                <motion.span
+                  layoutId="applyflowStagePill"
+                  transition={
+                    prefersReducedMotion
+                      ? { duration: 0 }
+                      : { type: 'spring', stiffness: 460, damping: 32 }
+                  }
+                  className="absolute inset-0 rounded-lg border border-[var(--accent)]/50 bg-[var(--accent-soft)]"
+                />
+              )}
+              <span className="relative z-10">{item}</span>
             </button>
           );
         })}
@@ -47,10 +60,60 @@ function ApplyFlowPreview() {
 
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-semibold text-[var(--ink-primary)]">{rows[stage].role}</span>
+          <span className="text-xs font-semibold text-[var(--ink-primary)]">{stages[stage].role}</span>
           <span className="font-mono-code text-[11px] text-[var(--accent)]">{stage}</span>
         </div>
-        <p className="mt-1 text-xs text-[var(--ink-muted)]">{rows[stage].meta}</p>
+        <p className="mt-1 text-xs text-[var(--ink-muted)]">{stages[stage].meta}</p>
+        <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[var(--bg-well)]">
+          <motion.div
+            className="h-full origin-left rounded-full bg-[var(--accent)]"
+            animate={{ scaleX: stages[stage].progress }}
+            transition={prefersReducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 320, damping: 30 }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function KyroPreview({ image }: { image?: string }) {
+  const [cmd, setCmd] = useState<'/config' | '/voice' | '/mod'>('/config');
+  const outputs = {
+    '/config': 'Prefix, audit channel & RBAC panel synced',
+    '/voice': 'Bulk voice move & user limits applied',
+    '/mod': 'Timeout logged to target-aware audit stream',
+  };
+
+  return (
+    <div className="relative flex h-full flex-col justify-between overflow-hidden bg-[#060709] p-3">
+      {image && (
+        <img
+          src={assetPath(image)}
+          alt="Kyro preview"
+          className="h-24 w-full object-contain"
+        />
+      )}
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[#0C0D12]/95 px-2.5 py-2">
+        <div className="flex items-center gap-1">
+          {(['/config', '/voice', '/mod'] as const).map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setCmd(item)}
+              className={`cursor-pointer rounded-md px-2 py-0.5 font-mono-code text-[10px] transition-colors ${
+                cmd === item
+                  ? 'bg-[var(--accent-soft)] text-[var(--accent-bright)]'
+                  : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+        <span className="inline-flex items-center gap-1 truncate text-[11px] text-[var(--ink-secondary)]">
+          <Terminal className="h-3 w-3 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <span className="truncate">{outputs[cmd]}</span>
+        </span>
       </div>
     </div>
   );
@@ -58,6 +121,7 @@ function ApplyFlowPreview() {
 
 function FleemailPreview() {
   const [sanitized, setSanitized] = useState(true);
+  const prefersReducedMotion = useReducedMotion();
 
   return (
     <div className="flex h-full flex-col justify-between bg-[#0B0C10] p-4">
@@ -71,7 +135,7 @@ function FleemailPreview() {
           onClick={() => setSanitized((prev) => !prev)}
           className="cursor-pointer rounded-full border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-0.5 font-mono-code text-[10px] text-[var(--accent-bright)] transition-colors hover:border-[var(--accent)]/40"
         >
-          {sanitized ? 'DOMPurify: Active' : 'View flow'}
+          {sanitized ? 'DOMPurify: Active' : 'View stream'}
         </button>
       </div>
 
@@ -79,7 +143,7 @@ function FleemailPreview() {
         {['HTTPS Stream', 'DOMPurify Filter', 'Local Saved'].map((step, i) => (
           <div
             key={step}
-            className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2"
+            className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5"
           >
             <span className="font-mono-code text-[10px] text-[var(--accent)]">0{i + 1}</span>
             <p className="mt-0.5 text-[11px] font-medium text-[var(--ink-primary)]">{step}</p>
@@ -87,38 +151,34 @@ function FleemailPreview() {
         ))}
       </div>
 
-      <div className="flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs">
-        <span className="inline-flex items-center gap-1.5 text-[var(--ink-secondary)]">
-          <Shield className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
-          <span>{sanitized ? 'Untrusted scripts stripped before render' : 'Live SSE event stream connected'}</span>
-        </span>
+      <div className="overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={sanitized ? 'clean' : 'stream'}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={{ duration: 0.14 }}
+            className="flex items-center gap-2 text-[var(--ink-secondary)]"
+          >
+            <Shield className="h-3.5 w-3.5 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+            <span>
+              {sanitized
+                ? 'Untrusted scripts stripped before render'
+                : 'Live SSE event stream pushed to active inbox'}
+            </span>
+          </motion.div>
+        </AnimatePresence>
       </div>
     </div>
   );
 }
 
 function ProjectVisual({ project }: { project: ProjectItem }) {
-  if (project.previewType === 'applyflow') {
-    return <ApplyFlowPreview />;
-  }
-  if (project.previewType === 'fleemail') {
-    return <FleemailPreview />;
-  }
-  if (project.previewType === 'kyro' && project.image) {
-    return (
-      <div className="relative flex h-full items-center justify-center bg-[#060709] p-3">
-        <img
-          src={assetPath(project.image)}
-          alt={`${project.name} preview`}
-          className="h-full w-full object-contain"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 bg-gradient-to-t from-[#060709] to-transparent"
-        />
-      </div>
-    );
-  }
+  if (project.previewType === 'applyflow') return <ApplyFlowPreview />;
+  if (project.previewType === 'fleemail') return <FleemailPreview />;
+  if (project.previewType === 'kyro') return <KyroPreview image={project.image} />;
+
   return (
     <div className="relative h-full w-full bg-[#090C12]">
       {project.image && (
@@ -155,11 +215,19 @@ export function ProjectsSection() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [activeProject]);
 
+  const spanClassForIndex = (index: number) => {
+    if (selectedCategory !== 'All') return 'md:col-span-6';
+    if (index === 0) return 'md:col-span-7';
+    if (index === 1) return 'md:col-span-5';
+    if (index === 2) return 'md:col-span-5';
+    return 'md:col-span-7';
+  };
+
   return (
     <section
       id="projects"
       aria-labelledby="projects-heading"
-      className="mx-auto max-w-[1140px] border-t border-[var(--border-hairline)] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+      className="mx-auto max-w-[1140px] scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
     >
       <div className="flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
         <div>
@@ -212,7 +280,7 @@ export function ProjectsSection() {
         </div>
       </div>
 
-      <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
+      <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-12">
         <AnimatePresence mode="popLayout">
           {filteredProjects.map((project, index) => (
             <motion.div
@@ -226,7 +294,7 @@ export function ProjectsSection() {
                 delay: prefersReducedMotion ? 0 : index * 0.03,
                 ease: [0.16, 1, 0.3, 1],
               }}
-              className="min-w-0"
+              className={`min-w-0 ${spanClassForIndex(index)}`}
             >
               <SpotlightCard
                 as="article"
@@ -271,14 +339,15 @@ export function ProjectsSection() {
                   </div>
 
                   <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-3.5">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                       onClick={() => setActiveProject(project)}
                       className="inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3 text-xs font-medium text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]/50"
                     >
                       <Layers className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
                       <span>Details</span>
-                    </button>
+                    </motion.button>
 
                     <a
                       href={project.repoUrl}

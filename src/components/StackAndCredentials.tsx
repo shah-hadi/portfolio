@@ -14,9 +14,31 @@ const PILLAR_ICONS = {
   security: ShieldCheck,
 } as const;
 
-export function StackAndCredentials() {
+const TOOLKIT_CONTEXT: Record<string, string> = {
+  TypeScript: 'ApplyFlow · TrustLens',
+  Python: 'Kyro · ML & Data Analysis',
+  'Next.js': 'ApplyFlow App Router',
+  'React 19': 'ApplyFlow · TrustLens',
+  PostgreSQL: 'ApplyFlow RLS · Supabase',
+  Supabase: 'Auth & Row-Level Security',
+  'discord.py': 'Kyro Discord Operations',
+  'Google Cloud': 'Associate Cloud Engineer',
+  'Tailwind CSS': 'TrustLens · Portfolio',
+  DOMPurify: 'Fleemail Web HTML Sanitizer',
+};
+
+interface StackAndCredentialsProps {
+  externalCert: CertificateItem | null;
+  onClearExternalCert: () => void;
+}
+
+export function StackAndCredentials({
+  externalCert,
+  onClearExternalCert,
+}: StackAndCredentialsProps) {
   const [issuerFilter, setIssuerFilter] = useState<IssuerFilter>('All');
   const [modalCert, setModalCert] = useState<CertificateItem | null>(null);
+  const [activeTool, setActiveTool] = useState<string>('TypeScript');
   const prefersReducedMotion = useReducedMotion();
 
   const featuredCert = CERTIFICATES[0];
@@ -24,6 +46,13 @@ export function StackAndCredentials() {
     issuerFilter === 'All'
       ? CERTIFICATES
       : CERTIFICATES.filter((cert) => cert.issuer === issuerFilter);
+
+  useEffect(() => {
+    if (externalCert) {
+      setModalCert(externalCert);
+      onClearExternalCert();
+    }
+  }, [externalCert, onClearExternalCert]);
 
   useEffect(() => {
     if (!modalCert) return;
@@ -52,7 +81,7 @@ export function StackAndCredentials() {
     <section
       id="credentials"
       aria-labelledby="credentials-heading"
-      className="mx-auto max-w-[1140px] border-t border-[var(--border-hairline)] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
+      className="mx-auto max-w-[1140px] scroll-mt-20 border-t border-[var(--border-hairline)] px-4 py-12 sm:px-6 lg:px-8 lg:py-16"
     >
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {PILLARS.map((pillar, i) => {
@@ -132,14 +161,15 @@ export function StackAndCredentials() {
             </div>
 
             <div className="mt-4 flex flex-wrap gap-2">
-              <button
+              <motion.button
                 type="button"
+                whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
                 onClick={() => setModalCert(featuredCert)}
                 className="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full bg-[var(--cta-bg)] px-4 text-xs font-semibold text-[var(--cta-ink)] transition-colors hover:bg-[var(--cta-hover)]"
               >
                 <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Preview certificate</span>
-              </button>
+              </motion.button>
               <a
                 href={assetPath(featuredCert.pdf)}
                 target="_blank"
@@ -154,27 +184,31 @@ export function StackAndCredentials() {
           </SpotlightCard>
 
           <SpotlightCard className="p-5">
-            <p className="font-mono-code text-xs text-[var(--ink-muted)]">CORE TOOLKIT</p>
+            <div className="flex items-center justify-between gap-2">
+              <p className="font-mono-code text-xs text-[var(--ink-muted)]">CORE TOOLKIT</p>
+              <span className="font-mono-code text-[11px] text-[var(--accent)]">
+                {TOOLKIT_CONTEXT[activeTool]}
+              </span>
+            </div>
             <div className="mt-3 flex flex-wrap gap-1.5">
-              {[
-                'TypeScript',
-                'Python',
-                'Next.js',
-                'React 19',
-                'PostgreSQL',
-                'Supabase',
-                'discord.py',
-                'Google Cloud',
-                'Tailwind CSS',
-                'DOMPurify',
-              ].map((item) => (
-                <span
-                  key={item}
-                  className="rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 text-xs text-[var(--ink-secondary)]"
-                >
-                  {item}
-                </span>
-              ))}
+              {Object.keys(TOOLKIT_CONTEXT).map((item) => {
+                const selected = activeTool === item;
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    onMouseEnter={() => setActiveTool(item)}
+                    onClick={() => setActiveTool(item)}
+                    className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs transition-colors ${
+                      selected
+                        ? 'border-[var(--accent)]/45 bg-[var(--accent-soft)] text-[var(--accent-bright)]'
+                        : 'border-[var(--border-hairline)] bg-[var(--bg-elevated)] text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                    }`}
+                  >
+                    {item}
+                  </button>
+                );
+              })}
             </div>
           </SpotlightCard>
         </div>

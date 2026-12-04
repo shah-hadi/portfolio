@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ArrowUp, Github, Linkedin } from 'lucide-react';
+import { CommandPalette } from './components/CommandPalette';
 import { ContactSection } from './components/ContactSection';
 import { HeroSection } from './components/HeroSection';
 import { NAV_SECTIONS, Navbar } from './components/Navbar';
 import { ProjectsSection } from './components/ProjectsSection';
 import { StackAndCredentials } from './components/StackAndCredentials';
-import { PROFILE } from './data/portfolio';
+import { type CertificateItem, PROFILE } from './data/portfolio';
 
 export function App() {
   const [activeSection, setActiveSection] = useState<string>('overview');
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [externalCert, setExternalCert] = useState<CertificateItem | null>(null);
 
   const navigateToSection = useCallback((id: string) => {
     const el = document.getElementById(id);
@@ -17,6 +20,17 @@ export function App() {
     setActiveSection(id);
     window.history.replaceState(null, '', `#${id}`);
     el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
+  useEffect(() => {
+    const handleShortcut = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCommandOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
   }, []);
 
   useEffect(() => {
@@ -52,6 +66,12 @@ export function App() {
     return () => window.removeEventListener('scroll', pickActiveSection);
   }, []);
 
+  const handleOpenCertFromCommand = useCallback((cert: CertificateItem) => {
+    setExternalCert(cert);
+    const el = document.getElementById('credentials');
+    el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--ink-primary)] selection:bg-[var(--accent-soft)] selection:text-[var(--accent-bright)]">
@@ -62,14 +82,31 @@ export function App() {
           Skip to main content
         </a>
 
-        <Navbar activeSection={activeSection} onNavigate={navigateToSection} />
+        <Navbar
+          activeSection={activeSection}
+          onNavigate={navigateToSection}
+          onOpenCommand={() => setCommandOpen(true)}
+        />
 
         <main>
-          <HeroSection onNavigate={navigateToSection} />
+          <HeroSection
+            onNavigate={navigateToSection}
+            onOpenCommand={() => setCommandOpen(true)}
+          />
           <ProjectsSection />
-          <StackAndCredentials />
+          <StackAndCredentials
+            externalCert={externalCert}
+            onClearExternalCert={() => setExternalCert(null)}
+          />
           <ContactSection />
         </main>
+
+        <CommandPalette
+          open={commandOpen}
+          onClose={() => setCommandOpen(false)}
+          onNavigate={navigateToSection}
+          onOpenCertificate={handleOpenCertFromCommand}
+        />
 
         <footer className="border-t border-[var(--border-hairline)] bg-[var(--bg-surface)]/40">
           <div className="mx-auto flex max-w-[1140px] flex-col items-start justify-between gap-4 px-4 py-6 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:px-6 lg:px-8">

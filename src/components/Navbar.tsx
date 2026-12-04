@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
-import { ArrowUpRight, Github, Linkedin, Menu, X } from 'lucide-react';
+import { ArrowUpRight, Command, Github, Linkedin, Menu, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
 export interface NavSection {
@@ -18,9 +18,10 @@ export const NAV_SECTIONS: NavSection[] = [
 interface NavbarProps {
   activeSection: string;
   onNavigate: (id: string) => void;
+  onOpenCommand: () => void;
 }
 
-export function Navbar({ activeSection, onNavigate }: NavbarProps) {
+export function Navbar({ activeSection, onNavigate, onOpenCommand }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
@@ -54,7 +55,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         />
       )}
 
-      <div className="mx-auto flex h-15 max-w-[1140px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+      <div className="mx-auto flex h-15 max-w-[1140px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <a
           href="#overview"
           onClick={(e) => {
@@ -111,6 +112,17 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         </nav>
 
         <div className="hidden items-center gap-2 md:flex">
+          <motion.button
+            type="button"
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.96 }}
+            onClick={onOpenCommand}
+            aria-label="Open quick command menu"
+            className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 text-xs text-[var(--ink-muted)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+          >
+            <Command className="h-3.5 w-3.5 text-[var(--accent)]" aria-hidden="true" />
+            <span className="font-mono-code text-[11px]">⌘K</span>
+          </motion.button>
+
           <a
             href={PROFILE.githubUrl}
             target="_blank"
@@ -141,20 +153,30 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           </a>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          aria-expanded={mobileOpen}
-          aria-controls="mobile-nav-drawer"
-          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]/50 md:hidden"
-        >
-          {mobileOpen ? (
-            <X className="h-4 w-4" aria-hidden="true" />
-          ) : (
-            <Menu className="h-4 w-4" aria-hidden="true" />
-          )}
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={onOpenCommand}
+            aria-label="Open quick command menu"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)]"
+          >
+            <Command className="h-4 w-4" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setMobileOpen((prev) => !prev)}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]/50"
+          >
+            {mobileOpen ? (
+              <X className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Menu className="h-4 w-4" aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </div>
 
       <AnimatePresence>
