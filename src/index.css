@@ -1,20 +1,23 @@
-/* Design tokens calibrated with UI/UX Pro Max & Hallmark dark-surface elevation ladder */
+/* Design tokens: Midnight Obsidian + Titanium + Luminous Teal */
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b0b0d;
-  --bg-surface: #121215;
-  --bg-elevated: #18181c;
-  --bg-well: #1e1e24;
-  --ink-primary: #f3f1ec;
-  --ink-secondary: #c6c1b8;
-  --ink-muted: #938e85;
-  --border-hairline: rgba(243, 241, 236, 0.09);
-  --border-strong: rgba(243, 241, 236, 0.17);
-  --accent: #dfb96e;
-  --accent-bright: #eccd89;
-  --accent-ink: #110f0a;
-  --accent-soft: rgba(223, 185, 110, 0.12);
+  --bg-canvas: #09090b;
+  --bg-surface: #101014;
+  --bg-elevated: #17171d;
+  --bg-well: #1f1f27;
+  --ink-primary: #fafafa;
+  --ink-secondary: #a1a1aa;
+  --ink-muted: #8e8e98;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --accent: #2dd4bf;
+  --accent-bright: #5eead4;
+  --accent-ink: #042f2e;
+  --accent-soft: rgba(45, 212, 191, 0.11);
+  --cta-bg: #fafafa;
+  --cta-hover: #e4e4e7;
+  --cta-ink: #09090b;
   --status-live: #34d399;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-serif: "Instrument Serif", ui-serif, Georgia, serif;
@@ -22,7 +25,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   overflow-x: clip;
   color-scheme: dark;
   background-color: var(--bg-canvas);
@@ -34,7 +36,7 @@ body {
   color: var(--ink-primary);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.65;
+  line-height: 1.6;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -62,7 +64,15 @@ h4 {
   font-variant-numeric: tabular-nums;
 }
 
-/* 21st.dev-inspired GPU-composited border beam (transform rotation only, no layout thrash) */
+/* Architectural hairline dot matrix fading cleanly into canvas */
+.bg-dot-matrix {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 40%, transparent 100%);
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 25%, #000 40%, transparent 100%);
+}
+
+/* 21st.dev GPU-composited border beam (transform rotation only) */
 @keyframes beam-spin {
   from {
     transform: rotate(0deg);
@@ -92,26 +102,22 @@ h4 {
   inset: -120%;
   background: conic-gradient(
     from 0deg,
-    transparent 0deg 285deg,
-    rgba(223, 185, 110, 0.25) 315deg,
-    rgba(236, 205, 137, 0.85) 345deg,
+    transparent 0deg 290deg,
+    rgba(45, 212, 191, 0.25) 320deg,
+    rgba(94, 234, 212, 0.85) 348deg,
     transparent 360deg
   );
-  animation: beam-spin 9s linear infinite;
+  animation: beam-spin 8s linear infinite;
   will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
   .border-beam-ring::before {
     animation: none;
-    opacity: 0.45;
+    opacity: 0.4;
   }
 }
 
-/* Custom subtle scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -120,9 +126,9 @@ h4 {
   background: var(--bg-canvas);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(243, 241, 236, 0.14);
+  background: rgba(255, 255, 255, 0.14);
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(223, 185, 110, 0.4);
+  background: rgba(45, 212, 191, 0.4);
 }

@@ -39,6 +39,11 @@ export function SpotlightCard({
       onMouseLeave={handleMouseLeave}
       className={`relative rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] transition-colors duration-200 hover:border-[var(--border-strong)] ${className}`}
     >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-white/15 to-transparent"
+      />
+
       {beam && <div className="border-beam-ring" aria-hidden="true" />}
 
       {!prefersReducedMotion && (
@@ -47,7 +52,7 @@ export function SpotlightCard({
           className="pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-300"
           style={{
             opacity: coords.active ? 1 : 0,
-            background: `radial-gradient(420px circle at ${coords.x}px ${coords.y}px, rgba(223, 185, 110, 0.09), transparent 65%)`,
+            background: `radial-gradient(380px circle at ${coords.x}px ${coords.y}px, rgba(45, 212, 191, 0.085), transparent 65%)`,
           }}
         />
       )}

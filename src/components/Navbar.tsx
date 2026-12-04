@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import { ArrowUpRight, Github, Linkedin, Menu, X } from 'lucide-react';
 import { PROFILE } from '../data/portfolio';
 
@@ -10,9 +10,8 @@ export interface NavSection {
 
 export const NAV_SECTIONS: NavSection[] = [
   { id: 'overview', label: 'Overview' },
-  { id: 'projects', label: 'Projects' },
-  { id: 'capabilities', label: 'Capabilities' },
-  { id: 'certificates', label: 'Certificates' },
+  { id: 'projects', label: 'Work' },
+  { id: 'credentials', label: 'Stack & Certs' },
   { id: 'contact', label: 'Contact' },
 ];
 
@@ -24,6 +23,12 @@ interface NavbarProps {
 export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 240,
+    damping: 30,
+    restDelta: 0.001,
+  });
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -40,19 +45,27 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[#0B0B0D]/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+    <header className="sticky top-0 z-40 border-b border-[var(--border-hairline)] bg-[#09090B]/92 backdrop-blur-md">
+      {!prefersReducedMotion && (
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX }}
+          className="absolute inset-x-0 bottom-0 h-[1.5px] origin-left bg-gradient-to-r from-[var(--accent)]/40 via-[var(--accent)] to-[var(--accent-bright)]"
+        />
+      )}
+
+      <div className="mx-auto flex h-15 max-w-[1140px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <a
           href="#overview"
           onClick={(e) => {
             e.preventDefault();
             handleSelect('overview');
           }}
-          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 text-[var(--ink-primary)] transition-colors hover:text-[var(--accent)]"
+          className="group inline-flex min-h-[44px] items-center gap-2.5 rounded-lg px-1 text-[var(--ink-primary)] transition-colors hover:text-[var(--accent-bright)]"
         >
           <span
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--accent)]/35 bg-[var(--bg-elevated)] font-mono-code text-xs font-medium text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]"
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-[var(--accent)]/40 bg-[var(--bg-elevated)] font-mono-code text-xs font-medium text-[var(--accent)] transition-colors group-hover:border-[var(--accent)]"
           >
             SH
           </span>
@@ -74,7 +87,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                   handleSelect(item.id);
                 }}
                 aria-current={isActive ? 'page' : undefined}
-                className={`relative inline-flex min-h-[36px] items-center rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors duration-150 ${
+                className={`relative inline-flex min-h-[34px] items-center rounded-full px-3.5 py-1 text-sm font-medium transition-colors duration-150 ${
                   isActive
                     ? 'text-[var(--ink-primary)]'
                     : 'text-[var(--ink-muted)] hover:text-[var(--ink-primary)]'
@@ -86,9 +99,9 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
                     transition={
                       prefersReducedMotion
                         ? { duration: 0 }
-                        : { type: 'spring', stiffness: 420, damping: 34 }
+                        : { type: 'spring', stiffness: 500, damping: 38, mass: 0.8 }
                     }
-                    className="absolute inset-0 rounded-full border border-[var(--accent)]/35 bg-[var(--accent-soft)]"
+                    className="absolute inset-0 rounded-full border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
                   />
                 )}
                 <span className="relative z-10">{item.label}</span>
@@ -103,7 +116,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="GitHub profile"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
           >
             <Github className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -112,7 +125,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
             target="_blank"
             rel="noopener noreferrer"
             aria-label="LinkedIn profile"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--ink-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--ink-primary)]"
           >
             <Linkedin className="h-4 w-4" aria-hidden="true" />
           </a>
@@ -122,7 +135,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
               e.preventDefault();
               handleSelect('contact');
             }}
-            className="inline-flex min-h-[40px] items-center rounded-full bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] transition-colors hover:bg-[var(--accent-bright)]"
+            className="inline-flex min-h-[36px] items-center rounded-full bg-[var(--cta-bg)] px-4 text-xs font-semibold text-[var(--cta-ink)] transition-colors hover:bg-[var(--cta-hover)]"
           >
             Let’s talk
           </a>
@@ -134,12 +147,12 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
           aria-expanded={mobileOpen}
           aria-controls="mobile-nav-drawer"
           aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]/50 md:hidden"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)] transition-colors hover:border-[var(--accent)]/50 md:hidden"
         >
           {mobileOpen ? (
-            <X className="h-5 w-5" aria-hidden="true" />
+            <X className="h-4 w-4" aria-hidden="true" />
           ) : (
-            <Menu className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-4 w-4" aria-hidden="true" />
           )}
         </button>
       </div>
@@ -148,11 +161,11 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
         {mobileOpen && (
           <motion.div
             id="mobile-nav-drawer"
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -8 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -8 }}
-            transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="border-t border-[var(--border-strong)] bg-[#101014] px-4 pb-5 pt-3 shadow-2xl md:hidden"
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+            transition={{ duration: 0.16, ease: 'easeOut' }}
+            className="border-t border-[var(--border-strong)] bg-[#0E0E12] px-4 pb-4 pt-3 shadow-2xl md:hidden"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
               {NAV_SECTIONS.map((item) => {
@@ -180,7 +193,7 @@ export function Navbar({ activeSection, onNavigate }: NavbarProps) {
               })}
             </nav>
 
-            <div className="mt-4 grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-4">
+            <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[var(--border-hairline)] pt-3">
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
